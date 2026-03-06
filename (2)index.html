@@ -1,0 +1,1219 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2 Skills Showdown</title>
+  <style>
+    :root {
+      --bg1: #07111f;
+      --bg2: #0e1f37;
+      --panel: rgba(16, 28, 52, 0.92);
+      --panel-2: rgba(10, 18, 35, 0.95);
+      --text: #eef4ff;
+      --muted: #a9bddf;
+      --accent: #67d5ff;
+      --accent-2: #9a7bff;
+      --gold: #ffd86f;
+      --green: #55ff99;
+      --red: #ff6b7a;
+      --shadow: 0 15px 40px rgba(0,0,0,.35);
+      --bright: 0 0 18px rgba(103, 213, 255, .45);
+      --correct-glow: 0 0 0 2px rgba(85,255,153,.5), 0 0 22px rgba(85,255,153,.35);
+      --wrong-glow: 0 0 0 2px rgba(255,107,122,.5), 0 0 22px rgba(255,107,122,.35);
+    }* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(154,123,255,.18), transparent 26%),
+    radial-gradient(circle at top right, rgba(103,213,255,.18), transparent 20%),
+    linear-gradient(145deg, var(--bg1), var(--bg2));
+  color: var(--text);
+}
+
+.app {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.hero, .panel {
+  background: var(--panel);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: var(--shadow);
+  border-radius: 24px;
+}
+
+.hero {
+  padding: 24px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 18px;
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 900;
+  margin: 0;
+  letter-spacing: .03em;
+  text-shadow: var(--bright);
+}
+
+.motto {
+  color: var(--gold);
+  font-weight: 700;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+
+.hostBox {
+  background: linear-gradient(180deg, rgba(103,213,255,.12), rgba(154,123,255,.08));
+  border-radius: 18px;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.hostTitle { font-size: .88rem; text-transform: uppercase; color: var(--muted); letter-spacing: .14em; }
+.hostText { font-size: 1.05rem; line-height: 1.5; font-weight: 700; }
+
+.topGrid {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 18px;
+}
+
+.panel {
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.controls, .stats, .lifelines, .modeButtons, .scoreRow, .footerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-weight: 800;
+  color: white;
+  background: linear-gradient(135deg, #2c7be5, #7347ff);
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  transition: transform .14s ease, opacity .14s ease, filter .14s ease;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.secondary { background: linear-gradient(135deg, #1d2f53, #1e426f); }
+.danger { background: linear-gradient(135deg, #a72243, #ff5e78); }
+.gold { background: linear-gradient(135deg, #a46d00, #ffd86f); color: #1b1b1b; }
+.green { background: linear-gradient(135deg, #0d874c, #55ff99); color: #052814; }
+
+.modeButtons button.active {
+  outline: 2px solid rgba(255,255,255,.5);
+  box-shadow: 0 0 0 3px rgba(103,213,255,.2);
+}
+
+.stats {
+  margin-top: 14px;
+}
+
+.statCard {
+  min-width: 120px;
+  flex: 1;
+  background: var(--panel-2);
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.statLabel { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
+.statValue { font-size: 1.35rem; font-weight: 900; margin-top: 6px; }
+
+.progressWrap {
+  margin-top: 14px;
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+  transition: width .2s ease;
+}
+
+.questionCard {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+.questionMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.questionText {
+  font-size: clamp(1.1rem, 2vw, 1.5rem);
+  font-weight: 900;
+  line-height: 1.45;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(103, 213, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(103,213,255,.18), 0 0 22px rgba(103,213,255,.12);
+  margin-bottom: 14px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.option {
+  text-align: left;
+  background: rgba(255,255,255,.03);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 18px;
+  padding: 16px;
+  min-height: 76px;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.02), 0 0 16px rgba(103,213,255,.08);
+}
+.option strong { color: var(--gold); }
+.option.correct { box-shadow: var(--correct-glow); background: rgba(85,255,153,.08); }
+.option.wrong { box-shadow: var(--wrong-glow); background: rgba(255,107,122,.08); }
+.option.hidden50 {
+  opacity: .2;
+  pointer-events: none;
+  filter: grayscale(.8);
+}
+
+.lifelineBtn {
+  background: linear-gradient(135deg, #234066, #35589a);
+  flex: 1 1 220px;
+  text-align: left;
+}
+
+.practiceGrid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  margin-top: 14px;
+}
+
+.practiceCard {
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06);
+}
+
+.reviewList, .roundSummary, .leaderboard, .instructions, .fixList {
+  display: grid;
+  gap: 12px;
+}
+
+.reviewItem, .leaderItem, .fixItem, .summaryBox {
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.06);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.leaderItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.hidden { display: none !important; }
+
+.tag {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 800;
+  background: rgba(255,255,255,.08);
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+textarea, input[type="text"] {
+  width: 100%;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  color: var(--text);
+  padding: 14px;
+  border-radius: 14px;
+  outline: none;
+}
+
+.small { color: var(--muted); font-size: .92rem; }
+
+@media (max-width: 980px) {
+  .hero, .topGrid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .options { grid-template-columns: 1fr; }
+  .app { padding: 14px; }
+  .hero, .panel { border-radius: 18px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div>
+        <h1 class="title">B2 Skills Showdown</h1>
+        <div class="motto">A suspiciously aggressive way to prove you actually learned B2.</div>
+        <div class="stats">
+          <div class="statCard"><div class="statLabel">Mode</div><div class="statValue" id="modeLabel">Classic</div></div>
+          <div class="statCard"><div class="statLabel">Total Score</div><div class="statValue" id="totalScore">0</div></div>
+          <div class="statCard"><div class="statLabel">Round</div><div class="statValue" id="roundDisplay">1 / 15</div></div>
+          <div class="statCard"><div class="statLabel">Question</div><div class="statValue" id="questionDisplay">1 / 10</div></div>
+          <div class="statCard"><div class="statLabel">Lives</div><div class="statValue" id="livesDisplay">3</div></div>
+          <div class="statCard"><div class="statLabel">Timer</div><div class="statValue" id="timerDisplay">60s</div></div>
+        </div>
+      </div>
+      <div class="hostBox">
+        <div class="hostTitle">Host / Narrator</div>
+        <div class="hostText" id="hostText">Welcome, brave grammar goblin. Pick a mode and try not to get humbled by prepositions.</div>
+      </div>
+    </section><div class="topGrid">
+  <section class="panel">
+    <h2>Game Controls</h2>
+    <div class="modeButtons" id="modeButtons">
+      <button class="active" data-mode="classic">Classic Run</button>
+      <button class="secondary" data-mode="practice">Practice Packs</button>
+      <button class="secondary" data-mode="fix">Fix the Mess</button>
+    </div>
+    <div class="controls" style="margin-top:12px;">
+      <button id="startBtn">Start</button>
+      <button class="secondary" id="pauseBtn">Pause</button>
+      <button class="danger" id="restartBtn">Restart</button>
+      <button class="gold" id="instructionsBtn">Instructions</button>
+      <button class="secondary" id="musicBtn">Music: Off</button>
+    </div>
+    <div class="progressWrap">
+      <div class="progressLabel">
+        <span>Overall Progress</span>
+        <span id="overallProgressText">0 / 150 questions</span>
+      </div>
+      <div class="bar"><div class="fill" id="overallProgressBar"></div></div>
+    </div>
+    <div class="progressWrap">
+      <div class="progressLabel">
+        <span>Round Progress</span>
+        <span id="roundProgressText">0 / 10</span>
+      </div>
+      <div class="bar"><div class="fill" id="roundProgressBar"></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Leaderboard</h2>
+    <div class="leaderboard" id="leaderboard"></div>
+  </section>
+</div>
+
+<section class="panel hidden" id="instructionsPanel">
+  <h2>Instructions</h2>
+  <div class="instructions">
+    <div class="summaryBox">
+      <span class="tag">Classic Run</span>
+      15 rounds, 10 questions each, 60 seconds per question, 3 lives every round. Lose all lives and the whole run resets. Brutal? Mildly.
+    </div>
+    <div class="summaryBox">
+      <span class="tag">Lifelines</span>
+      Ask a Friend, Ask the Audience, 50:50, and Change the Question. Each one can be used once per round. Yes, once. You're not royalty.
+    </div>
+    <div class="summaryBox">
+      <span class="tag">Practice Packs</span>
+      Jump straight into grammar, vocabulary, reading-style logic, phrasal verbs, and more. No score, no leaderboard, no pressure. Mostly.
+    </div>
+    <div class="summaryBox">
+      <span class="tag">Fix the Mess</span>
+      10 rounds, 4 untidy sentences per round, 4 lives, no timer. Type the corrected sentence as cleanly as you can.
+    </div>
+    <div class="summaryBox">
+      <span class="tag">Review</span>
+      Wrong answers are not revealed instantly. The game shows what you missed after the round or at the end, like a classy public humiliation.
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="gamePanel">
+  <div id="classicArea">
+    <div class="lifelines" id="lifelines"></div>
+    <div class="questionCard">
+      <div class="questionMeta">
+        <span id="categoryMeta">Category: —</span>
+        <span id="difficultyMeta">Difficulty: —</span>
+      </div>
+      <div class="questionText" id="questionText">Hit start and let B2 English test your courage, your memory, and your emotional stability.</div>
+      <div class="options" id="options"></div>
+    </div>
+  </div>
+
+  <div id="practiceArea" class="hidden">
+    <h2>Practice Packs</h2>
+    <p class="small">Choose a pack. These don't affect score or leaderboard. It's just you, the content, and your fragile dignity.</p>
+    <div class="practiceGrid" id="practiceGrid"></div>
+  </div>
+
+  <div id="fixArea" class="hidden">
+    <h2>Fix the Mess</h2>
+    <p class="small">10 rounds. 4 scrambled or incorrect B2-level sentences each. 4 lives per round. No timer. Lovely little disaster zone.</p>
+    <div class="stats">
+      <div class="statCard"><div class="statLabel">Fix Round</div><div class="statValue" id="fixRoundDisplay">1 / 10</div></div>
+      <div class="statCard"><div class="statLabel">Sentence</div><div class="statValue" id="fixSentenceDisplay">1 / 4</div></div>
+      <div class="statCard"><div class="statLabel">Lives</div><div class="statValue" id="fixLivesDisplay">4</div></div>
+    </div>
+    <div class="questionCard">
+      <div class="questionMeta">
+        <span>Task: Rewrite the sentence correctly</span>
+        <span id="fixHintMeta">Focus: —</span>
+      </div>
+      <div class="questionText" id="fixPrompt">Choose Fix the Mess mode, then press Start. What could possibly go wrong.</div>
+      <textarea id="fixInput" rows="4" placeholder="Write the corrected sentence here..."></textarea>
+      <div class="footerButtons" style="margin-top: 12px;">
+        <button id="fixSubmitBtn" class="green">Submit Fix</button>
+        <button id="fixSkipBtn" class="secondary">Skip Sentence</button>
+      </div>
+    </div>
+    <div class="fixList" id="fixRoundReview"></div>
+  </div>
+</section>
+
+<section class="panel hidden" id="roundSummaryPanel">
+  <h2>Round Result</h2>
+  <div class="roundSummary" id="roundSummary"></div>
+  <div class="footerButtons" style="margin-top: 12px;">
+    <button id="continueBtn">Continue</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="reviewPanel">
+  <h2>Review Mode</h2>
+  <div class="reviewList" id="reviewList"></div>
+</section>
+
+<section class="panel hidden" id="endPanel">
+  <h2 id="endTitle">Game Over</h2>
+  <div class="summaryBox" id="endSummary"></div>
+  <div id="saveScoreBox" class="hidden" style="margin-top:12px;">
+    <input type="text" id="playerName" maxlength="18" placeholder="Write your name for the leaderboard" />
+    <div class="footerButtons" style="margin-top:10px;">
+      <button id="saveScoreBtn" class="gold">Save Score</button>
+    </div>
+  </div>
+</section>
+
+  </div>  <audio id="bgMusic" loop crossorigin="anonymous">
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8b53d6f6f.mp3?filename=upbeat-funky-pop-11254.mp3" type="audio/mpeg">
+  </audio>  <script>
+    const classicQuestions = [
+      { category:'Tenses', difficulty:1, question:'Choose the correct sentence.', options:['I have lived here since three years.','I have been living here for three years.','I live here since three years.','I am living here for three years.'], answer:1, explanation:'Present perfect continuous fits duration up to now.' },
+      { category:'Vocabulary', difficulty:1, question:'Which word best completes the sentence? “The lecture was so _____ that everyone kept asking questions.”', options:['engaged','engaging','engagement','engage'], answer:1, explanation:'Engaging describes something interesting.' },
+      { category:'Phrasal Verbs', difficulty:1, question:'“Can you _____ the lights before you leave?”', options:['turn off','turn over','turn into','turn up with'], answer:0, explanation:'Turn off = switch off.' },
+      { category:'Conditionals', difficulty:1, question:'Choose the best option: “If I _____ more time, I’d join the club.”', options:['have','had','will have','would have'], answer:1, explanation:'Second conditional uses past simple in if-clause.' },
+      { category:'Passive', difficulty:1, question:'Choose the correct passive form: “They are building a new bridge.”', options:['A new bridge is built.','A new bridge is being built.','A new bridge has been built.','A new bridge was being built.'], answer:1, explanation:'Present continuous passive.' },
+      { category:'Reported Speech', difficulty:1, question:'“I can help tomorrow,” she said. Report it.', options:['She said she can help tomorrow.','She said she could help the next day.','She said she helps tomorrow.','She said she helped the next day.'], answer:1, explanation:'Backshift + time change.' },
+      { category:'Articles', difficulty:1, question:'Choose the correct sentence.', options:['He is engineer in a hospital.','He is an engineer in a hospital.','He is the engineer in hospital.','He is engineer in hospital.'], answer:1, explanation:'Use an before a vowel sound.' },
+      { category:'Word Formation', difficulty:2, question:'Complete the sentence: “Her explanation was surprisingly _____.”', options:['clarify','clarity','clear','clearly'], answer:2, explanation:'Adjective needed after was.' },
+      { category:'Linkers', difficulty:2, question:'Choose the best linker: “_____ it was raining, they continued the match.”', options:['Despite','Although','Because of','However'], answer:1, explanation:'Although introduces a clause.' },
+      { category:'Future Forms', difficulty:2, question:'Choose the best sentence for an arranged plan.', options:['I will meet Sarah at 8.','I’m meeting Sarah at 8.','I meet Sarah at 8 maybe.','I going to meet Sarah at 8 yesterday.'], answer:1, explanation:'Present continuous for arrangements.' },
+
+      { category:'Relative Clauses', difficulty:2, question:'Choose the correct sentence.', options:['The woman which called was angry.','The woman who called was angry.','The woman where called was angry.','The woman whose called was angry.'], answer:1, explanation:'Who for people.' },
+      { category:'Modal Verbs', difficulty:2, question:'Choose the best option: “You _____ be exhausted after that trip.”', options:['must','can','ought','need'], answer:0, explanation:'Must for strong deduction.' },
+      { category:'Prepositions', difficulty:2, question:'Which is correct?', options:['interested on politics','interested at politics','interested in politics','interested for politics'], answer:2, explanation:'Interested in.' },
+      { category:'Adjectives', difficulty:2, question:'Choose the correct order.', options:['a leather black stylish bag','a stylish black leather bag','a black stylish leather bag','a bag leather stylish black'], answer:1, explanation:'Opinion-color-material-noun.' },
+      { category:'Gerunds/Infinitives', difficulty:2, question:'“I regret _____ you that the class is cancelled.”', options:['to tell','telling','tell','told'], answer:0, explanation:'Regret to tell for bad news.' },
+      { category:'Reading Logic', difficulty:2, question:'Which sentence is most likely the conclusion of an opinion paragraph?', options:['Firstly, public transport is expensive.','For example, buses are often late.','In conclusion, cities should invest in cleaner transport.','On the other hand, some people prefer cars.'], answer:2, explanation:'That is a conclusion marker.' },
+      { category:'Collocations', difficulty:2, question:'Which collocation is natural?', options:['make homework','do homework','have homework a photo','take homework'], answer:1, explanation:'Do homework.' },
+      { category:'Comparatives', difficulty:2, question:'Choose the correct sentence.', options:['This exam is more easier than the last one.','This exam is easier than the last one.','This exam is easiest than the last one.','This exam is most easy than the last one.'], answer:1, explanation:'Easier, not more easier.' },
+      { category:'Present Perfect', difficulty:2, question:'Choose the best option: “_____ you ever tried sushi?”', options:['Did','Have','Do','Had'], answer:1, explanation:'Have you ever...' },
+      { category:'Discourse Markers', difficulty:2, question:'Which option best adds contrast?', options:['In addition,','As a result,','However,','For instance,'], answer:2, explanation:'However signals contrast.' },
+
+      { category:'Phrasal Verbs', difficulty:3, question:'“We had to _____ the meeting because the manager was ill.”', options:['put off','put up','put through','put over'], answer:0, explanation:'Put off = postpone.' },
+      { category:'Conditionals', difficulty:3, question:'Choose the third conditional sentence.', options:['If I study, I pass.','If I had studied, I would have passed.','If I studied, I would pass.','If I will study, I will pass.'], answer:1, explanation:'Third conditional = past unreal.' },
+      { category:'Passive', difficulty:3, question:'Choose the correct form: “The reports _____ by Friday.”', options:['must submit','must be submitted','must have submit','must being submitted'], answer:1, explanation:'Modal + be + past participle.' },
+      { category:'Reported Questions', difficulty:3, question:'Report the question: “Where do you live?”', options:['He asked me where I live.','He asked me where did I live.','He asked me where I lived.','He asked me where do I live.'], answer:2, explanation:'No inversion in reported questions.' },
+      { category:'Vocabulary', difficulty:3, question:'Choose the word closest in meaning to “reliable.”', options:['risky','trustworthy','awkward','minor'], answer:1, explanation:'Reliable ≈ trustworthy.' },
+      { category:'Modal Perfect', difficulty:3, question:'Choose the best option: “She _____ forgotten the meeting, because she never misses them.”', options:['must have','can’t have','should have','might have'], answer:1, explanation:'Strong negative deduction.' },
+      { category:'Linkers', difficulty:3, question:'Complete the sentence: “He got the job _____ having little experience.”', options:['although','despite','however','because'], answer:1, explanation:'Despite + noun/gerund.' },
+      { category:'Participle Clauses', difficulty:3, question:'Choose the best reduction: “Because she was shocked, she said nothing.”', options:['Shocking, she said nothing.','Shock, she said nothing.','Being shocked, she said nothing.','Shocked, she said nothing.'], answer:3, explanation:'Shocked works as participle clause.' },
+      { category:'Prefixes/Suffixes', difficulty:3, question:'Choose the correct word: “It was a complete _____.”', options:['fail','failure','failingly','failed'], answer:1, explanation:'Noun required.' },
+      { category:'Speaking Function', difficulty:3, question:'Which sentence politely interrupts?', options:['Stop. That’s wrong.','Can I just add something here?','You are not listening.','Be quiet a second.'], answer:1, explanation:'Polite interruption.' },
+
+      { category:'Narrative Tenses', difficulty:4, question:'Choose the best sentence.', options:['When I arrived, they ate.','When I arrived, they had already eaten.','When I arrived, they have already eaten.','When I arrived, they already eat.'], answer:1, explanation:'Past perfect before another past action.' },
+      { category:'Wish / If Only', difficulty:4, question:'Choose the correct sentence.', options:['I wish I am taller.','I wish I was taller.','I wish I will be taller.','I wish I have been taller.'], answer:1, explanation:'Wish about present uses past form.' },
+      { category:'Relative Clauses', difficulty:4, question:'Choose the correct option: “My brother, _____ lives in Canada, is visiting.”', options:['that','which','who','whose'], answer:2, explanation:'Non-defining clause for person.' },
+      { category:'Formal Vocabulary', difficulty:4, question:'Which word is most formal?', options:['kids','children','brats','youngsters'], answer:1, explanation:'Children is neutral/formal enough.' },
+      { category:'Dependent Prepositions', difficulty:4, question:'Choose the correct sentence.', options:['She apologized for being late.','She apologized to be late.','She apologized about being late.','She apologized because late.'], answer:0, explanation:'Apologize for.' },
+      { category:'Grammar', difficulty:4, question:'Choose the correct inversion.', options:['Rarely I have seen such chaos.','Rarely have I seen such chaos.','Rarely I saw such chaos.','Rarely did seen I such chaos.'], answer:1, explanation:'Negative adverbials trigger inversion.' },
+      { category:'Vocabulary in Context', difficulty:4, question:'“The company is trying to _____ costs.”', options:['raise','reduce','stretch','spend'], answer:1, explanation:'Reduce costs.' },
+      { category:'Discourse', difficulty:4, question:'Which sentence best introduces an example?', options:['To sum up,','For instance,','Nevertheless,','By contrast,'], answer:1, explanation:'For instance introduces example.' },
+      { category:'Phrasal Verbs', difficulty:4, question:'“I really _____ my grandmother; we were close.”', options:['miss out','miss over','miss','miss into'], answer:2, explanation:'Miss someone = feel absence.' },
+      { category:'Collocations', difficulty:4, question:'Which collocation is correct?', options:['heavy rain','strong rain','hard rainfalls','powerful rain'], answer:0, explanation:'Heavy rain.' },
+
+      { category:'Error Recognition', difficulty:5, question:'Which sentence is correct?', options:['Not only he forgot the keys, but he also locked the door.','Not only did he forget the keys, but he also locked the door.','Not only he did forget the keys, but also locked the door.','Not only forgot he the keys, but he also locked the door.'], answer:1, explanation:'Correct inversion after not only.' },
+      { category:'Mixed Conditionals', difficulty:5, question:'Choose the best sentence.', options:['If I had taken that job, I would be in Madrid now.','If I took that job, I would have been in Madrid now.','If I had took that job, I will be in Madrid now.','If I would have taken that job, I was in Madrid now.'], answer:0, explanation:'Past condition with present result.' },
+      { category:'Causative', difficulty:5, question:'Choose the correct sentence.', options:['I cut my hair yesterday.','I had my hair cut yesterday.','I had cut my hair yesterday by someone.','I made cut my hair yesterday.'], answer:1, explanation:'Causative have.' },
+      { category:'Modal Nuance', difficulty:5, question:'Which sentence expresses criticism about the past?', options:['You must have called her.','You should have called her.','You can call her.','You might call her.'], answer:1, explanation:'Should have + past participle.' },
+      { category:'Word Formation', difficulty:5, question:'Choose the best form: “His answer was completely _____.”', options:['logic','illogical','illogically','logicality'], answer:1, explanation:'Adjective after was.' },
+      { category:'Register', difficulty:5, question:'Which sentence is most appropriate in a formal email?', options:['Send me the info ASAP.','I’d be grateful if you could send me the information.','Can u send the info?','Need the info right now.'], answer:1, explanation:'Formal polite request.' },
+      { category:'Deduction', difficulty:5, question:'“He isn’t answering. He _____ be asleep.”', options:['must','might','can’t','should'], answer:1, explanation:'Possible deduction, not certain.' },
+      { category:'Substitution', difficulty:5, question:'Choose the best substitute to avoid repetition: “I wanted the blue jacket, but they didn’t have _____.”', options:['one','it','ones','them'], answer:0, explanation:'One replaces singular countable noun.' },
+      { category:'Linking Ideas', difficulty:5, question:'Which sentence is punctuated correctly?', options:['The weather was awful however, we still went hiking.','The weather was awful; however, we still went hiking.','The weather was awful however we still, went hiking.','The weather was awful, however we still went, hiking.'], answer:1, explanation:'Semicolon + conjunctive adverb.' },
+      { category:'Advanced Grammar', difficulty:5, question:'Choose the correct sentence.', options:['No sooner I had sat down than the phone rang.','No sooner had I sat down than the phone rang.','No sooner had I sat down when the phone rang.','No sooner I sat down than the phone had rung.'], answer:1, explanation:'No sooner + inversion + than.' },
+
+      { category:'Reported Speech', difficulty:6, question:'Choose the best transformation: “Don’t forget to email me,” she said.', options:['She reminded me emailing her.','She reminded me to email her.','She said me don’t forget emailing her.','She reminded that I email her.'], answer:1, explanation:'Remind someone to do something.' },
+      { category:'Ellipsis / Substitution', difficulty:6, question:'Choose the natural response: “I loved the film.” “So _____.”', options:['did I','I did','was I','I was'], answer:0, explanation:'So did I.' },
+      { category:'Advanced Linkers', difficulty:6, question:'Choose the best option: “_____ the fact that he was warned, he repeated the mistake.”', options:['Despite','Although','In spite','However'], answer:0, explanation:'Despite the fact that + clause.' },
+      { category:'Phrasal Verbs', difficulty:6, question:'“She _____ an old friend while shopping downtown.”', options:['came across','came over','came by to','came into'], answer:0, explanation:'Come across = find by chance.' },
+      { category:'Vocabulary Precision', difficulty:6, question:'Choose the best word: “The documentary aims to raise _____ of climate issues.”', options:['conscience','awareness','familiarity','notice'], answer:1, explanation:'Raise awareness.' },
+      { category:'Clauses', difficulty:6, question:'Choose the best sentence.', options:['What I need is a holiday.','That I need is a holiday.','Which I need is a holiday.','Why I need is a holiday.'], answer:0, explanation:'What-clause as subject complement.' },
+      { category:'Speculation', difficulty:6, question:'Choose the best sentence about a past possibility.', options:['He may leave early yesterday.','He may have left early.','He might leaves early.','He must leaving early.'], answer:1, explanation:'May/might have + past participle.' },
+      { category:'Concession', difficulty:6, question:'Choose the best sentence.', options:['Much although I tried, I failed.','Much as I tried, I failed.','Much I tried as, I failed.','As much tried I, I failed.'], answer:1, explanation:'Much as = although.' },
+      { category:'Grammar', difficulty:6, question:'Choose the correct sentence.', options:['I’d rather you don’t tell him yet.','I’d rather you didn’t tell him yet.','I’d rather you not told him yet.','I’d rather you hadn’t tell him yet.'], answer:1, explanation:'Would rather + past simple.' },
+      { category:'Listening-style Inference', difficulty:6, question:'A speaker says, “Well, that meeting was shorter than expected.” What is the most likely implied meaning?', options:['The meeting was boring.','The meeting ended sooner than planned.','The meeting was cancelled.','The speaker missed the meeting.'], answer:1, explanation:'Shorter than expected implies it ended sooner.' },
+
+      { category:'Inversion', difficulty:7, question:'Choose the correct sentence.', options:['Under no circumstances you should open that door.','Under no circumstances should you open that door.','Under no circumstances should open you that door.','Under no circumstances you open should that door.'], answer:1, explanation:'Inversion after negative phrase.' },
+      { category:'Grammar Accuracy', difficulty:7, question:'Choose the correct sentence.', options:['The man is believed to have left the country.','The man believes to have left the country.','The man is believed that he left the country.','The man believed to leave the country.'], answer:0, explanation:'Passive reporting structure.' },
+      { category:'Vocabulary', difficulty:7, question:'Choose the closest meaning to “compelling.”', options:['boring','convincing','confusing','ordinary'], answer:1, explanation:'Compelling = convincing or powerfully interesting.' },
+      { category:'Emphasis', difficulty:7, question:'Choose the correct cleft sentence.', options:['What annoyed me was his tone.','What did annoy me was his tone was.','It annoyed me what was his tone.','His tone what annoyed me was.'], answer:0, explanation:'Correct cleft structure.' },
+      { category:'Formal Grammar', difficulty:7, question:'Choose the best option: “It’s high time we _____ something about it.”', options:['do','did','have done','will do'], answer:1, explanation:'High time + past simple.' },
+      { category:'Word Choice', difficulty:7, question:'Which sentence sounds most natural?', options:['The plan was fully success.','The plan was a total success.','The plan was complete succeed.','The plan was greatly successfulness.'], answer:1, explanation:'Natural collocation.' },
+      { category:'Reference', difficulty:7, question:'Choose the sentence with clear referencing.', options:['When Tom spoke to Jack, he was upset.','Tom was upset when he spoke to Jack.','When Tom spoke to Jack, it upset him.','Speaking to Jack upset it.'], answer:1, explanation:'Ambiguity removed.' },
+      { category:'Modals', difficulty:7, question:'Choose the sentence showing absence of necessity in the past.', options:['I mustn’t go.','I didn’t need to go.','I shouldn’t go.','I can’t go.'], answer:1, explanation:'Didn’t need to = no necessity.' },
+      { category:'Linking', difficulty:7, question:'Choose the best linker: “The data is limited; _____, the conclusion is tentative.”', options:['nevertheless','therefore','for example','meanwhile'], answer:1, explanation:'Cause-result.' },
+      { category:'Sentence Transformation', difficulty:7, question:'Choose the sentence closest in meaning to: “It wasn’t necessary for us to book in advance.”', options:['We mustn’t have booked in advance.','We didn’t need to book in advance.','We couldn’t book in advance.','We shouldn’t book in advance.'], answer:1, explanation:'Didn’t need to.' },
+
+      { category:'Advanced Structures', difficulty:8, question:'Choose the correct sentence.', options:['Scarcely had we arrived when it started snowing.','Scarcely we had arrived when it started snowing.','Scarcely had we arrived than it started snowing.','Scarcely had arrived we when it started snowing.'], answer:0, explanation:'Scarcely had... when...' },
+      { category:'Nominalisation', difficulty:8, question:'Choose the best formal rewrite of “They decided to cancel the event.”', options:['They made a cancellation decision of the event.','A decision was made to cancel the event.','They did a decision for cancelling the event.','There was deciding to cancel the event.'], answer:1, explanation:'Formal nominalised structure.' },
+      { category:'Register & Tone', difficulty:8, question:'Which sentence sounds diplomatically critical?', options:['Your report is bad.','Your report is not without some weaknesses.','Your report is awful.','Your report failed hard.'], answer:1, explanation:'Softened criticism.' },
+      { category:'Complex Grammar', difficulty:8, question:'Choose the best option: “Had I known about the traffic, I _____ earlier.”', options:['would leave','would have left','will have left','left'], answer:1, explanation:'Inverted third conditional.' },
+      { category:'Concession', difficulty:8, question:'Choose the correct sentence.', options:['However hard she tried, she couldn’t solve it.','However she tried hard, she couldn’t solve it.','Hard however she tried, she couldn’t solve it.','She tried however hard, she couldn’t solve it.'], answer:0, explanation:'However + adjective/adverb.' },
+      { category:'Lexical Precision', difficulty:8, question:'Choose the best word: “The minister refused to _____ on the allegations.”', options:['comment','say','speak out it','mention about'], answer:0, explanation:'Comment on.' },
+      { category:'Discourse Completion', difficulty:8, question:'Choose the best continuation: “The proposal sounds attractive in theory. _____, its costs make it unrealistic.”', options:['Likewise','That said','For one thing','In brief'], answer:1, explanation:'That said introduces reservation.' },
+      { category:'Advanced Meaning', difficulty:8, question:'Choose the best interpretation of “Her apology rang hollow.”', options:['It sounded sincere.','It sounded unconvincing.','It was too quiet to hear.','It solved the problem completely.'], answer:1, explanation:'Ring hollow = seem insincere.' },
+      { category:'Grammar', difficulty:8, question:'Choose the best sentence.', options:['Little did they know that the deal had already collapsed.','Little they knew that the deal had already collapsed.','Little did know they that the deal had already collapsed.','Little knew they that the deal already had collapsed.'], answer:0, explanation:'Correct inversion.' },
+      { category:'Use of English', difficulty:8, question:'Choose the best option: “No matter _____, she remained calm.”', options:['what happened','what did happen','that happened what','happened what'], answer:0, explanation:'No matter what happened.' },
+
+      { category:'Advanced Vocabulary', difficulty:9, question:'Choose the word closest to “feasible.”', options:['possible','fashionable','fragile','frequent'], answer:0, explanation:'Feasible = possible/practical.' },
+      { category:'Advanced Grammar', difficulty:9, question:'Choose the best sentence.', options:['Only after the speech ended did the audience react.','Only after the speech ended the audience reacted.','Only after ended the speech did the audience react.','Only after the speech did ended the audience react.'], answer:0, explanation:'Only after + clause causes inversion in main clause.' },
+      { category:'Complex Meaning', difficulty:9, question:'What does “He’s not exactly thrilled” most likely mean?', options:['He is extremely happy.','He is somewhat unhappy or unimpressed.','He is shouting with joy.','He is too excited to speak.'], answer:1, explanation:'Understatement implying negative feeling.' },
+      { category:'Formal Writing', difficulty:9, question:'Choose the best phrase for an essay.', options:['I think this is bad.','This issue gives bad vibes.','It could be argued that this is problematic.','This sucks for society.'], answer:2, explanation:'Formal hedging.' },
+      { category:'Gapped Meaning', difficulty:9, question:'Choose the best option: “The witness’s account was so _____ that the jury doubted every word.”', options:['coherent','patchy','vivid','balanced'], answer:1, explanation:'Patchy = incomplete/inconsistent.' },
+      { category:'Grammar Control', difficulty:9, question:'Choose the sentence with correct meaning.', options:['I’m used to wake up early.','I’m used to waking up early.','I used to waking up early.','I’m use to wake up early.'], answer:1, explanation:'Used to + gerund after be used to.' },
+      { category:'Advanced Linkers', difficulty:9, question:'Choose the best connector: “The plan may work. _____, it depends on external funding.”', options:['That said,','In the same way,','For example,','Meanwhile,'], answer:0, explanation:'Adds limitation.' },
+      { category:'Inference', difficulty:9, question:'A speaker says, “Well, that could have gone better.” What is the likely meaning?', options:['It went perfectly.','It went badly or awkwardly.','Nothing happened.','They are unsure what happened.'], answer:1, explanation:'Understated negative comment.' },
+      { category:'Transformation', difficulty:9, question:'Choose the sentence closest in meaning to “She managed to persuade him.”', options:['She succeeded in persuading him.','She avoided persuading him.','She was persuaded by him.','She had persuaded him to manage.'], answer:0, explanation:'Succeeded in persuading.' },
+      { category:'Nuanced Grammar', difficulty:9, question:'Choose the best sentence.', options:['I’d sooner stay home than go there alone.','I’d sooner to stay home than go there alone.','I’d sooner staying home than go there alone.','I’d sooner stay home rather than to go there alone.'], answer:0, explanation:'Sooner + bare infinitive.' },
+
+      { category:'Mastery', difficulty:10, question:'Choose the best sentence.', options:['Were it not for her help, we would have failed.','Was it not for her help, we would have failed.','Were not for her help, we would have failed.','If it were not for her help, we would have failed yesterday completely.'], answer:0, explanation:'Formal inversion structure.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best option: “So intense _____ that several people left the room.”', options:['the argument was','was the argument','did the argument','the argument did'], answer:1, explanation:'So + adjective + inversion.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best interpretation of “The CEO’s statement was carefully worded.”', options:['It was spontaneous and emotional.','It was phrased cautiously to avoid problems.','It was impossible to understand because of noise.','It was written by a child.'], answer:1, explanation:'Carefully worded = deliberate and cautious.' },
+      { category:'Mastery', difficulty:10, question:'Choose the most natural sentence.', options:['Hadn’t they delayed the launch, the product might succeed.','Had they not delayed the launch, the product might have succeeded.','If they hadn’t delayed the launch, the product might succeed before.','Were they not delaying the launch, the product had succeeded.'], answer:1, explanation:'Correct mixed/third-conditional style.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best phrase for a balanced essay.', options:['This proves everybody is wrong.','There is little doubt that the issue is more complex than it first appears.','Honestly, nobody knows anything.','This is just obviously terrible and dumb.'], answer:1, explanation:'Balanced academic tone.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best option: “He speaks as though he _____ everything already.”', options:['knew','knows','had known','would know'], answer:0, explanation:'Unreal comparison with past form.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best sentence.', options:['What with the delays and the cost overruns, the project was abandoned.','What with delays and cost overruns, abandoned was the project.','What with the delays and cost overruns, the project had abandon.','What with delays the project abandoning cost overruns.'], answer:0, explanation:'Idiomatic advanced structure.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best meaning of “The new policy is a double-edged sword.”', options:['It is completely harmless.','It has both advantages and disadvantages.','It is illegal in two countries.','It is easy to understand.'], answer:1, explanation:'Double-edged sword = mixed effects.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best option: “Not until much later _____ the full extent of the damage.”', options:['they realized','did they realize','they did realize','realized they did'], answer:1, explanation:'Negative time phrase + inversion.' },
+      { category:'Mastery', difficulty:10, question:'Choose the best sentence.', options:['Be that as it may, we still need a practical solution.','Be it as may, we still need a practical solution.','That as it may be, we still need a practical solution.','Be that may as it, we still need a practical solution.'], answer:0, explanation:'Fixed advanced expression.' }
+    ];
+
+    const practicePacks = [
+      { id:'grammar-core', name:'Grammar Core', filter:q => ['Tenses','Conditionals','Passive','Reported Speech','Reported Questions','Relative Clauses','Wish / If Only','Narrative Tenses','Grammar','Advanced Grammar','Formal Grammar','Complex Grammar','Nuanced Grammar','Advanced Structures','Clauses'].includes(q.category) },
+      { id:'vocab', name:'Vocabulary & Word Formation', filter:q => ['Vocabulary','Vocabulary Precision','Vocabulary in Context','Advanced Vocabulary','Word Formation','Prefixes/Suffixes','Collocations','Formal Vocabulary','Lexical Precision'].includes(q.category) },
+      { id:'phrasal', name:'Phrasal Verbs & Collocations', filter:q => ['Phrasal Verbs','Collocations','Dependent Prepositions','Prepositions'].includes(q.category) },
+      { id:'writing', name:'Writing & Register', filter:q => ['Formal Writing','Register','Discourse','Discourse Markers','Linkers','Advanced Linkers','Linking Ideas','Linking','Concession','Formal Vocabulary'].includes(q.category) },
+      { id:'mastery', name:'Final Round Pain', filter:q => q.difficulty >= 8 }
+    ];
+
+    const fixRounds = [
+      [
+        { prompt:'I have seen him yesterday at the library.', answer:'I saw him yesterday at the library.', focus:'past simple vs present perfect' },
+        { prompt:'She suggested to go earlier because of the traffic.', answer:'She suggested going earlier because of the traffic.', focus:'gerund after suggest' },
+        { prompt:'If I would know the answer, I would tell you.', answer:'If I knew the answer, I would tell you.', focus:'second conditional' },
+        { prompt:'This is the person which helped me with the project.', answer:'This is the person who helped me with the project.', focus:'relative pronouns' }
+      ],
+      [
+        { prompt:'By the time we arrived, the film already started.', answer:'By the time we arrived, the film had already started.', focus:'past perfect' },
+        { prompt:'I’m not used to wake up so early on weekends.', answer:'I’m not used to waking up so early on weekends.', focus:'be used to + gerund' },
+        { prompt:'There’s less people here than I expected.', answer:'There are fewer people here than I expected.', focus:'fewer vs less' },
+        { prompt:'He asked me where did I buy that jacket.', answer:'He asked me where I had bought that jacket.', focus:'reported questions' }
+      ],
+      [
+        { prompt:'Not only she forgot the tickets, but she also lost her phone.', answer:'Not only did she forget the tickets, but she also lost her phone.', focus:'inversion' },
+        { prompt:'I wish I can speak German more fluently.', answer:'I wish I could speak German more fluently.', focus:'wish + past/modal past' },
+        { prompt:'The new law was approved from the government.', answer:'The new law was approved by the government.', focus:'by vs from' },
+        { prompt:'Despite of being tired, he finished the report.', answer:'Despite being tired, he finished the report.', focus:'despite' }
+      ],
+      [
+        { prompt:'I had my car repaired yesterday by myself.', answer:'I had my car repaired yesterday.', focus:'causative have' },
+        { prompt:'She told me don’t be late again.', answer:'She told me not to be late again.', focus:'reported commands' },
+        { prompt:'The information are very useful for the students.', answer:'The information is very useful for the students.', focus:'uncountable nouns' },
+        { prompt:'He’s one of the most funniest people I know.', answer:'He’s one of the funniest people I know.', focus:'double comparative/superlative error' }
+      ],
+      [
+        { prompt:'Had I knew about the change, I would have prepared better.', answer:'Had I known about the change, I would have prepared better.', focus:'third conditional inversion' },
+        { prompt:'She explained me the rules before the game started.', answer:'She explained the rules to me before the game started.', focus:'verb patterns' },
+        { prompt:'It’s high time we leave for the station.', answer:'It’s high time we left for the station.', focus:'high time + past simple' },
+        { prompt:'This essay lacks of clear examples and structure.', answer:'This essay lacks clear examples and structure.', focus:'lack without of' }
+      ],
+      [
+        { prompt:'He denied to break the window during the match.', answer:'He denied breaking the window during the match.', focus:'gerund after deny' },
+        { prompt:'Seldom people realize how much effort it takes.', answer:'Seldom do people realize how much effort it takes.', focus:'negative adverbial inversion' },
+        { prompt:'She has been working here since five years.', answer:'She has been working here for five years.', focus:'since vs for' },
+        { prompt:'I’d rather you don’t mention this at dinner.', answer:'I’d rather you didn’t mention this at dinner.', focus:'would rather + past simple' }
+      ],
+      [
+        { prompt:'The manager insisted to see the final version immediately.', answer:'The manager insisted on seeing the final version immediately.', focus:'insist on + gerund' },
+        { prompt:'No sooner we had entered than the lights went out.', answer:'No sooner had we entered than the lights went out.', focus:'no sooner inversion' },
+        { prompt:'That’s the hotel where we stayed in Rome last year in it.', answer:'That’s the hotel where we stayed in Rome last year.', focus:'relative clause redundancy' },
+        { prompt:'He can’t be at home; his car is outside.', answer:'He must be at home; his car is outside.', focus:'modals of deduction' }
+      ],
+      [
+        { prompt:'The book was so interested that I finished it in one day.', answer:'The book was so interesting that I finished it in one day.', focus:'interested vs interesting' },
+        { prompt:'Unless you don’t hurry, we’ll miss the bus.', answer:'Unless you hurry, we’ll miss the bus.', focus:'unless' },
+        { prompt:'Her advice was very useful, however I ignored it.', answer:'Her advice was very useful; however, I ignored it.', focus:'linking punctuation' },
+        { prompt:'What I need are a break and some silence.', answer:'What I need is a break and some silence.', focus:'subject agreement' }
+      ],
+      [
+        { prompt:'He behaved as if he owns the whole company.', answer:'He behaved as if he owned the whole company.', focus:'as if / as though' },
+        { prompt:'The suspect is believed leaving the country last night.', answer:'The suspect is believed to have left the country last night.', focus:'reporting structures' },
+        { prompt:'I look forward to hear from you soon.', answer:'I look forward to hearing from you soon.', focus:'look forward to + gerund' },
+        { prompt:'She succeeded to convince the committee.', answer:'She succeeded in convincing the committee.', focus:'succeed in + gerund' }
+      ],
+      [
+        { prompt:'Little they knew that everything was about to change.', answer:'Little did they know that everything was about to change.', focus:'inversion' },
+        { prompt:'The company may reduces costs next year.', answer:'The company may reduce costs next year.', focus:'modal + base verb' },
+        { prompt:'It was such useful information that I took notes immediately.', answer:'It was such useful information that I took notes immediately.', focus:'fixed uncountable noun check' },
+        { prompt:'Being tired, but she still finished the task.', answer:'Although she was tired, she still finished the task.', focus:'sentence structure / linker repair' }
+      ]
+    ];
+
+    const sarcasticLifelines = {
+      friend: 'Ask a Friend — because apparently your brain wanted backup.',
+      audience: 'Ask the Audience — democracy, but for grammar.',
+      fifty: '50:50 — two wrong answers vanish. Miracles do happen.',
+      change: 'Change the Question — run away with dignity while you still can.'
+    };
+
+    const hostLines = {
+      start: ['Let the language games begin. Try not to beef with the present perfect.', 'Starting now. B2 is smiling politely and loading a chair shot.', 'Alright, scholar. Time to find out whether your English is solid or just confident.'],
+      correct: ['Correct. Somehow competence survives.', 'Nice. English didn’t catch you sleeping there.', 'Good one. You hit that answer like it owed you money.'],
+      wrong: ['Wrong. The language has filed a complaint.', 'Oof. That answer walked in confident and still got folded.', 'Nope. English just squared up and won that exchange.'],
+      lifeline: ['Using a lifeline? Sensible. Rare, but sensible.', 'Ah yes, tactical survival. We respect it.', 'A lifeline. Because raw talent needed a coffee break.'],
+      final: ['Final rounds. The questions are getting ideas now.', 'Welcome to the nasty part. B2 has stopped being cute.', 'These last rounds? Yeah, English is throwing sharper elbows.'],
+      roundWin: ['Round cleared. Very respectable. Annoyingly respectable, even.', 'You survived the round. The grammar goblins retreat for now.', 'Round complete. That was either skill or panic with good timing.'],
+      roundLoss: ['All lives gone. Back to the start. Brutal? Absolutely.', 'That round chewed you up. Reset time.', 'And that is what we call a full collapse. Restarting the run.'],
+      champion: ['You beat the final round. You’ve mastered B2. Try not to become unbearable about it.', 'That’s it. B2 conquered. Go ahead, act humble. I know you won’t.', 'Mastered B2. Casual. Totally not the result of sweat, panic, and grammar violence.']
+    };
+
+    const el = id => document.getElementById(id);
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+    const randomOf = arr => arr[Math.floor(Math.random() * arr.length)];
+
+    const state = {
+      mode: 'classic',
+      running: false,
+      paused: false,
+      musicOn: false,
+      round: 0,
+      questionIndex: 0,
+      lives: 3,
+      timer: 60,
+      interval: null,
+      totalScore: 0,
+      roundScore: 0,
+      usedLifelines: [],
+      currentRoundQuestions: [],
+      currentQuestion: null,
+      missedThisRound: [],
+      reviewQueue: [],
+      practicePack: null,
+      practiceQuestions: [],
+      practicePointer: 0,
+      questionLocked: false,
+      classicPoolByDifficulty: {},
+      leaderboard: JSON.parse(localStorage.getItem('b2ShowdownLeaderboard') || '[]'),
+      fixRound: 0,
+      fixSentence: 0,
+      fixLives: 4,
+      fixMissed: [],
+      fixDone: false
+    };
+
+    function initClassicPool() {
+      state.classicPoolByDifficulty = {};
+      for (let i = 1; i <= 10; i++) {
+        state.classicPoolByDifficulty[i] = shuffle(classicQuestions.filter(q => q.difficulty === i));
+      }
+    }
+
+    function takeQuestionByDifficulty(diff) {
+      const pool = state.classicPoolByDifficulty[diff];
+      return pool.shift();
+    }
+
+    function setHost(type, custom) {
+      el('hostText').textContent = custom || randomOf(hostLines[type] || hostLines.start);
+    }
+
+    function updateLeaderboard() {
+      const box = el('leaderboard');
+      const board = [...state.leaderboard].sort((a,b) => b.score - a.score).slice(0, 10);
+      if (!board.length) {
+        box.innerHTML = '<div class="leaderItem"><strong>No scores yet</strong><span class="small">Be the first victim, sorry, champion.</span></div>';
+        return;
+      }
+      box.innerHTML = board.map((item, idx) => `
+        <div class="leaderItem">
+          <div><strong>#${idx + 1} ${escapeHtml(item.name)}</strong><div class="small">${item.date}</div></div>
+          <div><strong>${item.score}</strong> pts</div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function updateModeButtons() {
+      document.querySelectorAll('#modeButtons button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
+        btn.classList.toggle('secondary', btn.dataset.mode !== state.mode);
+      });
+      el('modeLabel').textContent = state.mode === 'classic' ? 'Classic' : state.mode === 'practice' ? 'Practice' : 'Fix the Mess';
+      el('classicArea').classList.toggle('hidden', state.mode !== 'classic');
+      el('practiceArea').classList.toggle('hidden', state.mode !== 'practice');
+      el('fixArea').classList.toggle('hidden', state.mode !== 'fix');
+    }
+
+    function updateHUD() {
+      el('totalScore').textContent = state.totalScore;
+      el('roundDisplay').textContent = `${Math.min(state.round + 1, 15)} / 15`;
+      el('questionDisplay').textContent = `${Math.min(state.questionIndex + 1, 10)} / 10`;
+      el('livesDisplay').textContent = state.lives;
+      el('timerDisplay').textContent = `${state.timer}s`;
+
+      const overallDone = state.round * 10 + state.questionIndex;
+      el('overallProgressText').textContent = `${overallDone} / 150 questions`;
+      el('overallProgressBar').style.width = `${(overallDone / 150) * 100}%`;
+      el('roundProgressText').textContent = `${state.questionIndex} / 10`;
+      el('roundProgressBar').style.width = `${(state.questionIndex / 10) * 100}%`;
+
+      el('fixRoundDisplay').textContent = `${Math.min(state.fixRound + 1, 10)} / 10`;
+      el('fixSentenceDisplay').textContent = `${Math.min(state.fixSentence + 1, 4)} / 4`;
+      el('fixLivesDisplay').textContent = state.fixLives;
+    }
+
+    function renderLifelines() {
+      const data = [
+        { id:'friend', label:sarcasticLifelines.friend },
+        { id:'audience', label:sarcasticLifelines.audience },
+        { id:'fifty', label:sarcasticLifelines.fifty },
+        { id:'change', label:sarcasticLifelines.change }
+      ];
+      el('lifelines').innerHTML = data.map(item => `
+        <button class="lifelineBtn ${state.usedLifelines.includes(item.id) ? 'secondary' : ''}" data-life="${item.id}" ${state.usedLifelines.includes(item.id) ? 'disabled' : ''}>${item.label}</button>
+      `).join('');
+      document.querySelectorAll('[data-life]').forEach(btn => btn.onclick = () => useLifeline(btn.dataset.life));
+    }
+
+    function startClassicGame() {
+      clearViews();
+      initClassicPool();
+      state.running = true;
+      state.paused = false;
+      state.round = 0;
+      state.questionIndex = 0;
+      state.lives = 3;
+      state.timer = 60;
+      state.totalScore = 0;
+      state.roundScore = 0;
+      state.usedLifelines = [];
+      state.reviewQueue = [];
+      state.missedThisRound = [];
+      state.practicePack = null;
+      nextClassicRound();
+      setHost('start');
+    }
+
+    function nextClassicRound() {
+      if (state.round >= 15) {
+        finishGame(true);
+        return;
+      }
+      state.questionIndex = 0;
+      state.lives = 3;
+      state.timer = 60;
+      state.roundScore = 0;
+      state.usedLifelines = [];
+      state.missedThisRound = [];
+      state.currentRoundQuestions = [];
+      for (let i = 1; i <= 10; i++) {
+        state.currentRoundQuestions.push(takeQuestionByDifficulty(i));
+      }
+      renderLifelines();
+      loadCurrentQuestion();
+      updateHUD();
+      if (state.round >= 11) setHost('final');
+    }
+
+    function loadCurrentQuestion() {
+      state.questionLocked = false;
+      state.currentQuestion = state.currentRoundQuestions[state.questionIndex];
+      state.timer = state.mode === 'classic' || state.mode === 'practice' ? 60 : state.timer;
+      renderQuestion(state.currentQuestion);
+      updateHUD();
+      if (state.mode !== 'fix') restartTimer();
+    }
+
+    function renderQuestion(q) {
+      el('categoryMeta').textContent = `Category: ${q.category}`;
+      el('difficultyMeta').textContent = `Difficulty: ${q.difficulty}/10`;
+      el('questionText').textContent = q.question;
+      el('options').innerHTML = q.options.map((opt, i) => `
+        <button class="option" data-opt="${i}"><strong>${String.fromCharCode(65+i)}.</strong> ${escapeHtml(opt)}</button>
+      `).join('');
+      document.querySelectorAll('.option').forEach(btn => btn.onclick = () => answerQuestion(Number(btn.dataset.opt)));
+    }
+
+    function restartTimer() {
+      clearInterval(state.interval);
+      if (!state.running || state.paused || state.mode === 'fix') return;
+      state.interval = setInterval(() => {
+        if (state.paused) return;
+        state.timer--;
+        updateHUD();
+        if (state.timer <= 0) {
+          clearInterval(state.interval);
+          timeoutQuestion();
+        }
+      }, 1000);
+    }
+
+    function timeoutQuestion() {
+      if (state.questionLocked) return;
+      state.questionLocked = true;
+      state.lives--;
+      state.missedThisRound.push(state.currentQuestion);
+      state.reviewQueue.push(state.currentQuestion);
+      setHost('wrong', 'Time. The clock just embarrassed you in public.');
+      flashSelection(null, false);
+      setTimeout(() => afterAnswer(false), 900);
+    }
+
+    function answerQuestion(choice) {
+      if (state.questionLocked || state.paused) return;
+      state.questionLocked = true;
+      const correct = choice === state.currentQuestion.answer;
+      flashSelection(choice, correct);
+      if (correct) {
+        state.totalScore += state.mode === 'classic' ? 10 : 0;
+        state.roundScore += state.mode === 'classic' ? 10 : 0;
+        setHost('correct');
+      } else {
+        state.lives--;
+        state.missedThisRound.push(state.currentQuestion);
+        state.reviewQueue.push(state.currentQuestion);
+        setHost('wrong');
+      }
+      updateHUD();
+      setTimeout(() => afterAnswer(correct), 900);
+    }
+
+    function flashSelection(choice, correct) {
+      const opts = [...document.querySelectorAll('.option')];
+      opts.forEach(btn => btn.disabled = true);
+      if (choice === null) return;
+      const chosen = opts[choice];
+      chosen.classList.add(correct ? 'correct' : 'wrong');
+    }
+
+    function afterAnswer(correct) {
+      if (state.mode === 'classic') {
+        if (state.lives <= 0) {
+          clearInterval(state.interval);
+          setHost('roundLoss');
+          finishGame(false, true);
+          return;
+        }
+        state.questionIndex++;
+        if (state.questionIndex >= 10) {
+          showRoundSummary();
+        } else {
+          loadCurrentQuestion();
+        }
+      } else if (state.mode === 'practice') {
+        state.practicePointer++;
+        if (state.practicePointer >= state.practiceQuestions.length) {
+          showPracticeEnd();
+        } else {
+          state.questionIndex = state.practicePointer;
+          loadPracticeQuestion();
+        }
+      }
+    }
+
+    function showRoundSummary() {
+      clearInterval(state.interval);
+      const correctAnswers = 10 - state.missedThisRound.length;
+      const used = state.usedLifelines.length ? state.usedLifelines.join(', ') : 'None';
+      const line = correctAnswers >= 9 ? 'Ridiculously solid round. Try leaving some glory for others.' : correctAnswers >= 7 ? 'Good round. English slapped, but you slapped back.' : correctAnswers >= 5 ? 'Messy, but alive. Which counts for something.' : 'That round looked personal.';
+
+      el('roundSummary').innerHTML = `
+        <div class="summaryBox"><strong>Score earned:</strong> ${state.roundScore}</div>
+        <div class="summaryBox"><strong>Correct answers:</strong> ${correctAnswers} / 10</div>
+        <div class="summaryBox"><strong>Lives left:</strong> ${state.lives}</div>
+        <div class="summaryBox"><strong>Help used:</strong> ${used}</div>
+        <div class="summaryBox"><strong>Host says:</strong> ${line}</div>
+      `;
+      el('roundSummaryPanel').classList.remove('hidden');
+      renderReview(state.missedThisRound, `Round ${state.round + 1} review`);
+      setHost('roundWin');
+    }
+
+    function renderReview(list, title) {
+      el('reviewPanel').classList.remove('hidden');
+      el('reviewList').innerHTML = list.length ? list.map((q, i) => `
+        <div class="reviewItem">
+          <div><span class="tag">${escapeHtml(q.category)}</span><span class="tag">Difficulty ${q.difficulty}</span></div>
+          <strong>${i + 1}. ${escapeHtml(q.question)}</strong>
+          <div class="small" style="margin-top:8px;">Correct answer: <strong>${escapeHtml(q.options[q.answer])}</strong></div>
+          <div class="small" style="margin-top:6px;">Why: ${escapeHtml(q.explanation)}</div>
+        </div>
+      `).join('') : `<div class="reviewItem"><strong>${title}:</strong> No missed questions. Honestly rude how clean that was.</div>`;
+    }
+
+    function continueAfterSummary() {
+      el('roundSummaryPanel').classList.add('hidden');
+      state.round++;
+      if (state.round >= 15) {
+        finishGame(true);
+      } else {
+        setHost('roundWin', `Round ${state.round} cleared. Onward. Because apparently peace was never the goal.`);
+        nextClassicRound();
+      }
+    }
+
+    function finishGame(won, resetLoss = false) {
+      clearInterval(state.interval);
+      state.running = false;
+      el('endPanel').classList.remove('hidden');
+      el('saveScoreBox').classList.toggle('hidden', !won || state.totalScore <= 0 || state.mode !== 'classic');
+      if (won) {
+        el('endTitle').textContent = 'You Mastered B2';
+        el('endSummary').innerHTML = `You beat all 15 rounds and finished with <strong>${state.totalScore}</strong> points. Congratulations — you’ve mastered B2 Level. Try to stay humble for at least six minutes.`;
+        renderReview(state.reviewQueue, 'Full game review');
+        setHost('champion');
+      } else {
+        el('endTitle').textContent = 'Run Collapsed';
+        el('endSummary').innerHTML = resetLoss
+          ? `You lost all lives and the run resets from the beginning. Final score before the collapse: <strong>${state.totalScore}</strong>. That escalated beautifully.`
+          : `Game over. Final score: <strong>${state.totalScore}</strong>.`;
+        renderReview(state.reviewQueue, 'Game review');
+      }
+    }
+
+    function saveScore() {
+      const name = el('playerName').value.trim() || 'Anonymous Legend';
+      state.leaderboard.push({ name, score: state.totalScore, date: new Date().toLocaleDateString() });
+      localStorage.setItem('b2ShowdownLeaderboard', JSON.stringify(state.leaderboard));
+      updateLeaderboard();
+      el('saveScoreBox').classList.add('hidden');
+      setHost('champion', `Score saved. ${name}, your ego now has paperwork.`);
+    }
+
+    function clearViews() {
+      el('instructionsPanel').classList.add('hidden');
+      el('roundSummaryPanel').classList.add('hidden');
+      el('reviewPanel').classList.add('hidden');
+      el('endPanel').classList.add('hidden');
+      el('fixRoundReview').innerHTML = '';
+    }
+
+    function togglePause() {
+      if (!state.running) return;
+      state.paused = !state.paused;
+      el('pauseBtn').textContent = state.paused ? 'Resume' : 'Pause';
+      setHost('start', state.paused ? 'Paused. A tactical retreat, naturally.' : 'Back in. Hope the grammar didn’t move while you were gone.');
+    }
+
+    function restartCurrentMode() {
+      clearInterval(state.interval);
+      if (state.mode === 'classic') startClassicGame();
+      if (state.mode === 'practice') startPracticePack(practicePacks[0].id);
+      if (state.mode === 'fix') startFixMode();
+    }
+
+    function useLifeline(type) {
+      if (state.usedLifelines.includes(type) || state.questionLocked || !state.currentQuestion) return;
+      state.usedLifelines.push(type);
+      renderLifelines();
+      setHost('lifeline');
+      if (type === 'friend') {
+        const correctOpt = String.fromCharCode(65 + state.currentQuestion.answer);
+        setHost('lifeline', `Your friend squints dramatically and says, “I’m pretty sure it’s ${correctOpt}. Unless I’m ruining your life.”`);
+      }
+      if (type === 'audience') {
+        const correct = state.currentQuestion.answer;
+        const stats = state.currentQuestion.options.map((_, i) => i === correct ? Math.floor(Math.random() * 21) + 45 : Math.floor(Math.random() * 22) + 5);
+        const total = stats.reduce((a,b) => a+b, 0);
+        const norm = stats.map(v => Math.round(v / total * 100));
+        setHost('lifeline', `Audience votes: ${norm.map((n,i)=>`${String.fromCharCode(65+i)} ${n}%`).join(' • ')}. Yes, mob grammar has spoken.`);
+      }
+      if (type === 'fifty') {
+        const wrongs = shuffle(state.currentQuestion.options.map((_, i) => i).filter(i => i !== state.currentQuestion.answer)).slice(0,2);
+        document.querySelectorAll('.option').forEach((btn, i) => {
+          if (wrongs.includes(i)) btn.classList.add('hidden50');
+        });
+      }
+      if (type === 'change') {
+        const diff = state.currentQuestion.difficulty;
+        const replacementPool = classicQuestions.filter(q => q.difficulty === diff && q.question !== state.currentQuestion.question && !state.currentRoundQuestions.some(rq => rq.question === q.question));
+        if (replacementPool.length) {
+          state.currentRoundQuestions[state.questionIndex] = shuffle(replacementPool)[0];
+          state.currentQuestion = state.currentRoundQuestions[state.questionIndex];
+          renderQuestion(state.currentQuestion);
+          setHost('lifeline', 'Question changed. Strategic cowardice? Maybe. Effective? Also maybe.');
+        } else {
+          setHost('lifeline', 'No replacement found. The question refuses to leave. Drama queen behavior.');
+        }
+      }
+    }
+
+    function renderPracticePacks() {
+      el('practiceGrid').innerHTML = practicePacks.map(pack => `
+        <div class="practiceCard">
+          <h3>${pack.name}</h3>
+          <p class="small">Quick practice pack with 10 questions. No score saved, no leaderboard, no judgment. Okay, less judgment.</p>
+          <button data-pack="${pack.id}">Play Pack</button>
+        </div>
+      `).join('');
+      document.querySelectorAll('[data-pack]').forEach(btn => btn.onclick = () => startPracticePack(btn.dataset.pack));
+    }
+
+    function startPracticePack(id) {
+      clearViews();
+      const pack = practicePacks.find(p => p.id === id) || practicePacks[0];
+      state.mode = 'practice';
+      updateModeButtons();
+      state.practicePack = pack;
+      state.practiceQuestions = shuffle(classicQuestions.filter(pack.filter)).slice(0, 10);
+      state.practicePointer = 0;
+      state.questionIndex = 0;
+      state.running = true;
+      state.paused = false;
+      state.lives = 999;
+      state.totalScore = 0;
+      loadPracticeQuestion();
+      setHost('start', `Practice pack: ${pack.name}. Safe little sandbox. Mostly.`);
+    }
+
+    function loadPracticeQuestion() {
+      state.currentQuestion = state.practiceQuestions[state.practicePointer];
+      state.timer = 60;
+      renderQuestion(state.currentQuestion);
+      el('roundDisplay').textContent = 'Practice';
+      el('questionDisplay').textContent = `${state.practicePointer + 1} / ${state.practiceQuestions.length}`;
+      el('livesDisplay').textContent = '∞';
+      el('overallProgressText').textContent = `${state.practicePointer} / ${state.practiceQuestions.length} questions`;
+      el('overallProgressBar').style.width = `${(state.practicePointer / state.practiceQuestions.length) * 100}%`;
+      el('roundProgressText').textContent = `${state.practicePointer} / ${state.practiceQuestions.length}`;
+      el('roundProgressBar').style.width = `${(state.practicePointer / state.practiceQuestions.length) * 100}%`;
+      renderLifelines();
+      restartTimer();
+    }
+
+    function showPracticeEnd() {
+      clearInterval(state.interval);
+      state.running = false;
+      el('endPanel').classList.remove('hidden');
+      el('saveScoreBox').classList.add('hidden');
+      el('endTitle').textContent = 'Practice Pack Complete';
+      el('endSummary').innerHTML = `You finished <strong>${escapeHtml(state.practicePack.name)}</strong>. No score saved. Just knowledge, growth, and a suspicious amount of emotional damage.`;
+    }
+
+    function startFixMode() {
+      clearViews();
+      state.mode = 'fix';
+      updateModeButtons();
+      state.running = true;
+      state.paused = false;
+      state.fixRound = 0;
+      state.fixSentence = 0;
+      state.fixLives = 4;
+      state.fixMissed = [];
+      state.fixDone = false;
+      loadFixSentence();
+      updateHUD();
+      setHost('start', 'Fix the Mess started. Rebuild those sentences like a grammar mechanic.');
+    }
+
+    function normalizeText(s) {
+      return s.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9' ]+/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function loadFixSentence() {
+      const item = fixRounds[state.fixRound][state.fixSentence];
+      el('fixPrompt').textContent = item.prompt;
+      el('fixHintMeta').textContent = `Focus: ${item.focus}`;
+      el('fixInput').value = '';
+      updateHUD();
+    }
+
+    function submitFix() {
+      if (!state.running || state.mode !== 'fix') return;
+      const item = fixRounds[state.fixRound][state.fixSentence];
+      const user = normalizeText(el('fixInput').value);
+      const correct = normalizeText(item.answer);
+      if (user === correct) {
+        setHost('correct', 'Nice fix. You put that sentence back together like it pays rent.');
+      } else {
+        state.fixLives--;
+        state.fixMissed.push(item);
+        setHost('wrong', 'Nope. That sentence is still limping.');
+      }
+      if (state.fixLives <= 0) {
+        finishFix(false);
+        return;
+      }
+      state.fixSentence++;
+      if (state.fixSentence >= 4) {
+        showFixRoundReview();
+      } else {
+        loadFixSentence();
+      }
+    }
+
+    function skipFix() {
+      const item = fixRounds[state.fixRound][state.fixSentence];
+      state.fixLives--;
+      state.fixMissed.push(item);
+      if (state.fixLives <= 0) {
+        finishFix(false);
+        return;
+      }
+      state.fixSentence++;
+      if (state.fixSentence >= 4) showFixRoundReview();
+      else loadFixSentence();
+    }
+
+    function showFixRoundReview() {
+      const missedInThisRound = state.fixMissed.slice(-4);
+      el('fixRoundReview').innerHTML = missedInThisRound.length ? missedInThisRound.map(item => `
+        <div class="fixItem"><strong>Original:</strong> ${escapeHtml(item.prompt)}<br><strong>Correct:</strong> ${escapeHtml(item.answer)}<br><span class="small">Focus: ${escapeHtml(item.focus)}</span></div>
+      `).join('') : '<div class="fixItem">Perfect round. Disturbingly efficient.</div>';
+      setHost('roundWin', `Fix round ${state.fixRound + 1} done. You survived the sentence wreckage.`);
+      state.fixRound++;
+      state.fixSentence = 0;
+      if (state.fixRound >= 10) {
+        finishFix(true);
+      } else {
+        state.fixLives = 4;
+        loadFixSentence();
+      }
+    }
+
+    function finishFix(won) {
+      state.running = false;
+      el('endPanel').classList.remove('hidden');
+      el('saveScoreBox').classList.add('hidden');
+      if (won) {
+        el('endTitle').textContent = 'Fix the Mess Complete';
+        el('endSummary').innerHTML = `You cleared all 10 fix rounds. Sentences were broken. You were apparently worse. Nicely done.`;
+      } else {
+        el('endTitle').textContent = 'Fix Mode Over';
+        el('endSummary').innerHTML = `You ran out of lives in Fix the Mess. The sentences fought back and, honestly, fair enough.`;
+      }
+      renderReview(state.fixMissed.map(item => ({...item, question:item.prompt, options:[item.answer], answer:0, category:'Fix the Mess', difficulty:0, explanation:item.focus })), 'Fix mode review');
+    }
+
+    function toggleMusic() {
+      const audio = el('bgMusic');
+      state.musicOn = !state.musicOn;
+      if (state.musicOn) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+      el('musicBtn').textContent = `Music: ${state.musicOn ? 'On' : 'Off'}`;
+    }
+
+    document.querySelectorAll('#modeButtons button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        updateModeButtons();
+        clearViews();
+        setHost('start', state.mode === 'classic' ? 'Classic mode selected. The full 15-round circus awaits.' : state.mode === 'practice' ? 'Practice mode selected. Safe enough. Probably.' : 'Fix the Mess selected. Time to repair sentence crimes.');
+      });
+    });
+
+    el('startBtn').onclick = () => {
+      if (state.mode === 'classic') startClassicGame();
+      if (state.mode === 'practice') startPracticePack(practicePacks[0].id);
+      if (state.mode === 'fix') startFixMode();
+    };
+    el('pauseBtn').onclick = togglePause;
+    el('restartBtn').onclick = restartCurrentMode;
+    el('instructionsBtn').onclick = () => el('instructionsPanel').classList.toggle('hidden');
+    el('musicBtn').onclick = toggleMusic;
+    el('continueBtn').onclick = continueAfterSummary;
+    el('saveScoreBtn').onclick = saveScore;
+    el('fixSubmitBtn').onclick = submitFix;
+    el('fixSkipBtn').onclick = skipFix;
+
+    renderPracticePacks();
+    updateLeaderboard();
+    renderLifelines();
+    updateModeButtons();
+    updateHUD();
+    initClassicPool();
+  </script></body>
+</html>
